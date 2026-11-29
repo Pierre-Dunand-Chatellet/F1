@@ -6,13 +6,6 @@ import { ERAS, type Era } from '../data/eras.ts'
 import { useReducedMotion } from '../lib/hooks.ts'
 import { href } from '../lib/routes.ts'
 
-/**
- * Frise horizontale pilotee par le scroll vertical. La section est haute ;
- * on la maintient collee et on translate la piste a l'interieur.
- *
- * En mouvement reduit, le defilement lateral force est desagreable et
- * desorientant : on retombe alors sur un empilement vertical classique.
- */
 export function History() {
   const reduced = useReducedMotion()
   return (
@@ -23,11 +16,6 @@ export function History() {
   )
 }
 
-/**
- * Bande d'archives. Deux photos seulement, et c'est assume : ce sont les seules
- * dont le sujet a ete verifie (voir src/data/archive.ts). Mieux vaut deux
- * images justes qu'une illustration par epoque dont la moitie serait a cote.
- */
 function ArchiveStrip() {
   return (
     <section className="px-[var(--gutter)] pb-[12vh]">
@@ -38,8 +26,6 @@ function ArchiveStrip() {
           <Reveal as="li" key={photo.src} delay={i * 80}>
             <figure>
               <img
-                // Resolu contre la base : un chemin relatif pointerait vers
-                // /f1/histoire/img/… puisque cette section a sa propre page.
                 src={href(photo.src)}
                 alt={photo.alt}
                 width={1280}
@@ -72,8 +58,6 @@ function HistoryScroller() {
   const trackRef = useRef<HTMLDivElement>(null)
   const [travel, setTravel] = useState(0)
 
-  // Distance reelle a parcourir : largeur de la piste moins celle de l'ecran.
-  // Mesuree plutot que devinee, pour que la frise s'arrete pile a la fin.
   useEffect(() => {
     const track = trackRef.current
     if (!track) return
@@ -94,16 +78,12 @@ function HistoryScroller() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const smooth = useSpring(scrollYProgress, { stiffness: 110, damping: 26, mass: 0.4 })
   const x = useTransform(smooth, [0, 1], [0, -travel])
-  // Chaine transform complete : les raccourcis x/y de framer-motion ne sont pas
-  // accelere materiellement et sautent des frames sous charge.
   const transform = useMotionTemplate`translate3d(${x}px, 0, 0)`
   const progress = useTransform(smooth, [0, 1], ['0%', '100%'])
 
   return (
     <section id="histoire" ref={ref} style={{ height: `${ERAS.length * 70}vh` }} className="relative">
       <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden py-10">
-        {/* En-tete compact : dans un conteneur colle a la hauteur de l'ecran,
-            chaque pixel pris ici est un pixel retire aux panneaux. */}
         <header className="shrink-0 px-[var(--gutter)]">
           <ZoneLabel index="03, Archives" />
           <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
@@ -114,8 +94,6 @@ function HistoryScroller() {
           </div>
         </header>
 
-        {/* La piste prend toute la hauteur restante : les panneaux s'y ajustent
-            au lieu de deborder d'une hauteur devinee en vh. */}
         <motion.div
           ref={trackRef}
           style={{ transform }}

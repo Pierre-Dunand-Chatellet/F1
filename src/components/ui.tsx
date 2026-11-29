@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { useCallback } from 'react'
 import { useReducedMotion, useReveal } from '../lib/hooks.ts'
 
-/** Apparition au scroll. L'animation est en CSS (voir [data-reveal] dans index.css). */
 export function Reveal({
   children,
   delay = 0,
@@ -29,7 +28,6 @@ export function Reveal({
   )
 }
 
-/** En-tete de section : numero, titre display, filet. */
 export function SectionHeader({
   index,
   title,
@@ -39,7 +37,6 @@ export function SectionHeader({
   index: string
   title: string
   lede?: string
-  /** 'h1' pour le titre principal d'une page qui n'a pas de hero (une seule fois par page). */
   as?: 'h1' | 'h2'
 }) {
   return (
@@ -59,8 +56,6 @@ export function SectionHeader({
   )
 }
 
-/** Étiquette de section. « 01, Grille » devient la zone 1 du pass suivie de « Grille » ;
- *  sans numéro, juste le mot. */
 export function ZoneLabel({ index }: { index: string }) {
   const m = /^0?(\d),\s*(.*)$/.exec(index)
   if (!m) return <p className="tech text-accent">{index}</p>
@@ -72,7 +67,6 @@ export function ZoneLabel({ index }: { index: string }) {
   )
 }
 
-/** Chiffre mis en avant, chasse fixe pour eviter le tressautement. */
 export function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div>
@@ -88,18 +82,11 @@ export function Stat({ label, value, accent }: { label: string; value: string; a
   )
 }
 
-/**
- * Attraction magnetique du curseur. Purement decoratif : desactive au clavier,
- * sur ecran tactile et en mouvement reduit. Le ressort evite l'effet "colle au
- * pixel" d'un suivi direct de la souris.
- */
 export function Magnetic({ children, className }: { children: ReactNode; className?: string }) {
   const reduced = useReducedMotion()
   const spring = { stiffness: 220, damping: 18, mass: 0.6 }
   const x = useSpring(0, spring)
   const y = useSpring(0, spring)
-  // Chaine transform complete : les raccourcis x/y de framer-motion passent par
-  // le main thread et sautent des frames quand le navigateur charge.
   const transform = useMotionTemplate`translate3d(${x}px, ${y}px, 0)`
 
   const onMove = useCallback(

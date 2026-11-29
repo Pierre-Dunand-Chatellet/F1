@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 
-/** Respecte le reglage systeme "reduire les animations", et suit ses changements. */
 export function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -17,12 +16,6 @@ export function useReducedMotion(): boolean {
   return reduced
 }
 
-/**
- * Defilement lisse. Lenis interpole le scroll dans une boucle rAF sur le main
- * thread : c'est un compromis assume, il rend la page plus douce au detriment
- * d'un peu de reactivite au trackpad. Desactive quand l'utilisateur demande
- * moins de mouvement, la, le scroll natif est le bon choix.
- */
 export function useSmoothScroll(enabled: boolean): void {
   useEffect(() => {
     if (!enabled) return
@@ -43,11 +36,6 @@ export function useSmoothScroll(enabled: boolean): void {
   }, [enabled])
 }
 
-/**
- * Pose data-reveal="in" quand l'element entre dans le viewport, une seule fois.
- * L'animation elle-meme est en CSS : elle tourne hors main thread et ne saute
- * pas de frames pendant que les requetes API arrivent.
- */
 export function useReveal<T extends HTMLElement>() {
   const ref = useRef<T>(null)
 
@@ -72,12 +60,6 @@ export function useReveal<T extends HTMLElement>() {
   return ref
 }
 
-/**
- * Horloge a la seconde pour les comptes a rebours.
- * Recalcule depuis Date.now() a chaque tick plutot que de decrementer : un
- * onglet en arriere-plan ralentit les timers, un compteur decremente derive.
- * Se met en pause quand l'onglet est cache, et se resynchronise au retour.
- */
 export function useNow(active = true, everyMs = 1000): number {
   const [now, setNow] = useState(() => Date.now())
 
@@ -90,8 +72,6 @@ export function useNow(active = true, everyMs = 1000): number {
       if (id !== undefined) window.clearInterval(id)
       id = undefined
     }
-    // Idempotent : un evenement visibilitychange qui arrive alors que l'horloge
-    // tourne deja laisserait sinon un intervalle orphelin a chaque bascule.
     const start = () => {
       stop()
       setNow(Date.now())
@@ -114,16 +94,6 @@ export function useNow(active = true, everyMs = 1000): number {
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
 
-/**
- * Enferme le focus dans un element modal, et le rend a son point de depart.
- *
- * Sans ca, une fiche ouverte laisse le focus sur la carte qui l'a declenchee :
- * au clavier, la fiche est inatteignable et Tab promene l'utilisateur dans une
- * page qu'il ne voit plus, derriere la surcouche.
- *
- * L'ecoute est posee sur le document, pas sur la boite : si le focus s'est
- * deja echappe, un ecouteur local ne se declencherait jamais.
- */
 export function useFocusTrap<T extends HTMLElement>(active: boolean) {
   const ref = useRef<T>(null)
 
@@ -148,8 +118,6 @@ export function useFocusTrap<T extends HTMLElement>(active: boolean) {
         return
       }
 
-      // Le focus a fui hors de la boite (clic ailleurs, ordre inattendu) : on le
-      // ramene plutot que de laisser Tab continuer dans la page masquee.
       if (!box.contains(document.activeElement)) {
         e.preventDefault()
         ;(e.shiftKey ? last : first).focus()
@@ -175,7 +143,6 @@ export function useFocusTrap<T extends HTMLElement>(active: boolean) {
   return ref
 }
 
-/** Suit la section visible pour l'indicateur de navigation. */
 export function useActiveSection(ids: string[]): string {
   const [active, setActive] = useState(ids[0] ?? '')
 

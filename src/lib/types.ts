@@ -1,15 +1,8 @@
-// Types des trois APIs publiques consommees par le site.
-// Volontairement partiels : on ne declare que les champs qu'on lit.
-
-/** Trace vectoriel d'un circuit, normalise dans un viewBox 1000x1000. */
 export interface CircuitTrace {
   name: string
-  /** Path SVG ferme, pret a poser dans un <path d="...">. */
   path: string
   corners: { n: number; x: number; y: number }[]
 }
-
-// --- Jolpica (successeur d'Ergast) ---
 
 export interface Session {
   date: string
@@ -78,8 +71,6 @@ export interface StandingsList<T> {
   ConstructorStandings?: T extends ConstructorStanding ? ConstructorStanding[] : never
 }
 
-// --- OpenF1 ---
-
 export interface OpenF1Driver {
   driver_number: number
   full_name: string
@@ -87,11 +78,8 @@ export interface OpenF1Driver {
   last_name: string | null
   name_acronym: string
   team_name: string
-  /** Hexadecimal sans le '#'. */
   team_colour: string | null
 }
-
-// --- Donnees agregees servies a l'application ---
 
 export interface SeasonSnapshot {
   generatedAt: string
@@ -104,12 +92,10 @@ export interface SeasonSnapshot {
   drivers: OpenF1Driver[]
 }
 
-/** Une ecurie telle qu'affichee : classement Jolpica + identite visuelle OpenF1. */
 export interface Team {
   constructorId: string
   name: string
   nationality: string
-  /** Couleur de livree, '#RRGGBB'. */
   colour: string
   position: number
   points: number
@@ -127,22 +113,17 @@ export interface TeamDriver {
   position: number
   points: number
   wins: number
-  /** Autres ecuries pour lesquelles il a couru cette saison, s'il en a change. */
   otherTeams: string[]
 }
 
-/** Une seance d'un week-end de course, horodatee. */
 export interface WeekendSession {
   label: string
-  /** null si l'API ne donne pas d'heure pour cette seance. */
   start: Date | null
   kind: 'practice' | 'qualifying' | 'sprint' | 'race'
 }
 
-/** Une ligne du classement d'une course, telle que Jolpica la renvoie. */
 export interface RaceResult {
   position: string
-  /** '1'..'22', ou 'R' abandon, 'W' non partant, 'D' disqualifie. */
   positionText: string
   points: string
   laps: string

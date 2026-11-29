@@ -1,27 +1,13 @@
-// Recupere une photo d'archive par epoque sur Wikimedia Commons.
-//
-// Licences acceptees : CC0 et domaine public uniquement. C'est volontairement
-// restrictif — ces licences n'imposent aucune attribution, donc aucun risque
-// de non-conformite si un credit saute lors d'une refonte. On credite quand
-// meme dans le pied de page, par correction.
-//
-// `npm run fetch-images`
-
 import { readFile, writeFile } from 'node:fs/promises'
 
 const API = 'https://commons.wikimedia.org/w/api.php'
 const UA = 'f1-site/1.0 (projet personnel; contact via dunandchatellet.fr)'
 const WIDTH = 1000
 
-// Commons limite le debit (429) : on espace les appels plutot que de marteler.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const OK_LICENCES = [/^cc0$/i, /public domain/i, /^pd/i]
 
-// Termes calibres sur des fonds photo largement verses en CC0 (Nationaal
-// Archief / Anefo pour les periodes anciennes).
-// Plusieurs formulations par epoque : on garde la premiere qui donne une image
-// libre. Les termes neerlandais visent le fonds Anefo, verse en CC0.
 const QUERIES = {
   pionniers: ['Fangio Mercedes 1955 Zandvoort Anefo', 'Grand Prix Zandvoort 1955 Anefo'],
   'moteur-arriere': ['Jim Clark Lotus Zandvoort Anefo', 'Grote Prijs Zandvoort 1963 Anefo'],
@@ -50,10 +36,6 @@ const stripHtml = (s) =>
     .replace(/\s+/g, ' ')
     .trim()
 
-/**
- * Commons renvoie 429 des qu'on insiste. On patiente de plus en plus longtemps
- * plutot que d'abandonner : le but est de reussir une fois, pas d'aller vite.
- */
 async function withRetry(fn, tries = 4) {
   for (let i = 0; i < tries; i++) {
     try {
@@ -78,8 +60,6 @@ async function search(term) {
   return pages
     .map((p) => p.imageinfo?.[0])
     .filter(Boolean)
-    // Commons ajoute des parametres UTM a l'URL : on teste le chemin, pas la
-    // chaine complete, sinon l'extension n'est jamais en fin de texte.
     .filter((ii) => /\.jpe?g$/i.test(new URL(ii.url).pathname))
 }
 
@@ -88,7 +68,6 @@ function pick(candidates) {
     const meta = ii.extmetadata ?? {}
     const licence = stripHtml(meta.LicenseShortName?.value)
     if (!OK_LICENCES.some((re) => re.test(licence))) continue
-    // Paysage seulement : les portraits verticaux cassent la bande d'illustration.
     const w = ii.thumbwidth ?? ii.width
     const h = ii.thumbheight ?? ii.height
     if (w && h && w / h < 1.15) continue
@@ -104,8 +83,6 @@ function pick(candidates) {
   return null
 }
 
-// On repart des images deja recuperees : un echec de debit ne doit pas effacer
-// le travail des executions precedentes.
 const found = JSON.parse(await readFile('scripts/images.json', 'utf8').catch(() => '{}'))
 
 for (const [era, terms] of Object.entries(QUERIES)) {

@@ -1,14 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ROUTES, currentRoute, href } from '../lib/routes.ts'
 
-/**
- * Indicateur de page active.
- *
- * La liste est dupliquee : la copie est peinte en rouge par-dessus l'originale,
- * puis masquee au clip-path sur le seul element actif. Animer `color` d'un
- * element a l'autre donnerait deux teintes qui se croisent a mi-chemin ; ici la
- * couleur ne change jamais, c'est la fenetre qui glisse.
- */
 export function Nav() {
   const items = useRef<(HTMLAnchorElement | null)[]>([])
   const list = useRef<HTMLUListElement>(null)
@@ -20,7 +12,6 @@ export function Nav() {
       const index = active ? ROUTES.indexOf(active) : -1
       const box = list.current
 
-      // Sur l'accueil, aucune entree n'est active : la fenetre reste fermee.
       if (index < 0 || !box) {
         setClip('inset(0 100% 0 0)')
         return
@@ -73,7 +64,6 @@ export function Nav() {
             ))}
           </ul>
 
-          {/* Copie active, decoupee sur l'entree courante. */}
           <ul
             aria-hidden
             className="pointer-events-none absolute inset-0 flex gap-4 text-accent sm:gap-6"

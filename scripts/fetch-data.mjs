@@ -1,21 +1,9 @@
-// Genere les donnees figees au build :
-//   src/data/circuits.generated.ts  -> traces SVG des circuits
-//   src/data/season.snapshot.ts     -> calendrier + grille + classements de secours
-//
-// A relancer a la main quand le calendrier change : `npm run fetch-data`.
-// Rien de tout ca n'est fetch au runtime : le trace doit exister au premier rendu
-// pour que l'animation de pathLength demarre sans saccade.
-
 import { writeFile } from 'node:fs/promises'
 
 const SEASON = 2026
 const VIEWBOX = 1000
 const PADDING = 48
 
-// circuitId Jolpica -> circuit_key MultiViewer.
-// Ecrit a la main volontairement : sur 23 entrees connues, une correspondance
-// approximative sur les noms de villes ("Miami" vs "Miami Gardens", "Spa" vs
-// "Spa-Francorchamps") echouerait en silence. Ici, un circuit inconnu leve une erreur.
 const CIRCUIT_KEYS = {
   albert_park: 10,
   shanghai: 49,
@@ -30,9 +18,9 @@ const CIRCUIT_KEYS = {
   hungaroring: 4,
   zandvoort: 55,
   monza: 39,
-  madring: 153, // pas de geometrie publiee
+  madring: 153,
   baku: 144,
-  sepang: 12, // pas de geometrie publiee
+  sepang: 12,
   marina_bay: 61,
   americas: 9,
   rodriguez: 65,
@@ -42,12 +30,6 @@ const CIRCUIT_KEYS = {
   yas_marina: 70,
 }
 
-// Circuits absents de MultiViewer, et d'ou tirer leur trace a la place.
-// - Sepang : relation OpenStreetMap de type « circuit » (© contributeurs OSM,
-//   licence ODbL — attribution en pied de page).
-// - Madrid : OSM ne le couvre qu'a moitie (les portions sur route ouverte sont
-//   cartographiees comme des rues) ; on suit donc la voiture de Russell sur son
-//   meilleur tour des qualifications 2026, via les positions OpenF1.
 const FALLBACKS = {
   sepang: () => osmCircuit(284496),
   madring: () => openF1Circuit({ session: 11365, driver: 63, lap: 21, name: 'Madring' }),
@@ -59,10 +41,6 @@ async function getJSON(url) {
   return res.json()
 }
 
-/**
- * Ramer-Douglas-Peucker sur une polyligne ouverte : supprime les points qui
- * n'ecartent pas la ligne de plus de `tol`.
- */
 function rdp(points, tol) {
   if (points.length < 3) return points
   const keep = new Uint8Array(points.length)
@@ -81,7 +59,6 @@ function rdp(points, tol) {
 
     for (let i = first + 1; i < last; i++) {
       const [px, py] = points[i]
-      // Distance perpendiculaire du point au segment [a, b].
       const d = Math.abs(dy * px - dx * py + bx * ay - by * ax) / norm
       if (d > worst) {
         worst = d
@@ -98,17 +75,6 @@ function rdp(points, tol) {
   return points.filter((_, i) => keep[i])
 }
 
-/**
- * Simplifie un trace. Les longues droites fondent, les epingles (Monaco,
- * Hungaroring) sont conservees au point pres — ce qu'une decimation
- * "1 point sur 3" detruirait.
- *
- * Un circuit est une boucle fermee : son premier et son dernier point sont
- * confondus sur la ligne de depart. Le segment de reference du RDP est alors
- * degenere, toutes les distances valent zero et l'algorithme supprime le trace
- * entier (Monza s'etait reduit a un point). On coupe donc la boucle en deux au
- * point le plus eloigne du depart, et on simplifie chaque moitie separement.
- */
 export function simplify(points, tol) {
   if (points.length < 3) return points
 
@@ -129,11 +95,6 @@ export function simplify(points, tol) {
   return [...rdp(points.slice(0, cut + 1), tol), ...rdp(points.slice(cut), tol).slice(1)]
 }
 
-/**
- * Convertit le nuage de points MultiViewer en un path SVG normalise.
- * Les coordonnees sont en unites arbitraires, orientees par `rotation` (degres),
- * et l'axe Y pointe vers le haut — l'inverse du SVG, d'ou le miroir vertical.
- */
 export function toTrace(raw) {
   const rad = (raw.rotation * Math.PI) / 180
   const cos = Math.cos(rad)
@@ -150,7 +111,6 @@ export function toTrace(raw) {
 
   const span = Math.max(maxX - minX, maxY - minY)
   const scale = (VIEWBOX - PADDING * 2) / span
-  // Centre la forme dans le viewBox carre, et retourne Y pour le repere SVG.
   const offX = PADDING + (VIEWBOX - PADDING * 2 - (maxX - minX) * scale) / 2
   const offY = PADDING + (VIEWBOX - PADDING * 2 - (maxY - minY) * scale) / 2
   const project = ([x, y]) => [
@@ -158,7 +118,6 @@ export function toTrace(raw) {
     round(offY + (maxY - y) * scale),
   ]
 
-  // Simplifie dans l'espace du viewBox : la tolerance est donc en unites d'affichage.
   const shape = simplify(pts.map(project), 1.2)
   const path = shape.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.join(' ')}`).join('') + 'Z'
 
@@ -172,11 +131,6 @@ export function toTrace(raw) {
 
 const round = (n) => Math.round(n * 10) / 10
 
-/**
- * Trace d'un circuit a partir des positions d'une voiture sur un tour.
- * OpenF1 emet environ 4 positions par seconde, dans le meme repere que
- * MultiViewer (decimetres, Y vers le haut) : un tour suffit a dessiner la piste.
- */
 async function openF1Circuit({ session, driver, lap, name }) {
   const [info] = await getJSON(
     `https://api.openf1.org/v1/laps?session_key=${session}&driver_number=${driver}&lap_number=${lap}`,
@@ -192,13 +146,6 @@ async function openF1Circuit({ session, driver, lap, name }) {
 
 const samePoint = (a, b) => a[0] === b[0] && a[1] === b[1]
 
-/**
- * Recoud les segments d'un circuit OSM en une seule boucle.
- * L'ordre des membres d'une relation n'est pas garanti (celle de Sepang les
- * liste a rebours) : on cherche donc a chaque pas le segment qui part du bout
- * courant, en le retournant s'il est saisi dans l'autre sens. Un trou dans le
- * trace leve une erreur plutot que de dessiner un raccourci inexistant.
- */
 export function chainWays(ways) {
   const rest = ways.map((w) => [...w])
   const loop = rest.shift()
@@ -214,11 +161,8 @@ export function chainWays(ways) {
   return loop
 }
 
-/** Relation OSM -> meme forme que la reponse MultiViewer, pour passer par toTrace. */
 async function osmCircuit(relationId) {
   const query = `[out:json][timeout:25];relation(${relationId});out geom;`
-  // Overpass est un service benevole souvent sature (504, ou une page HTML en
-  // 200) : trois essais espaces avant d'abandonner.
   let data
   for (let attempt = 1; !data; attempt++) {
     const res = await fetch('https://overpass-api.de/api/interpreter', {
@@ -232,13 +176,11 @@ async function osmCircuit(relationId) {
   }
   const { members } = data.elements[0]
 
-  // Les voies des stands ont un role ; la piste n'en a pas.
   const ways = members
     .filter((m) => m.type === 'way' && !m.role)
     .map((m) => m.geometry.map((g) => [g.lon, g.lat]))
   let loop = chainWays(ways)
 
-  // Le dessin anime part de la ligne de depart quand OSM la connait.
   const start = members.find((m) => m.type === 'node' && m.role === 'start')
   if (start) {
     const dist = (p) => Math.hypot(p[0] - start.lon, p[1] - start.lat)
@@ -246,8 +188,6 @@ async function osmCircuit(relationId) {
     loop = [...loop.slice(at), ...loop.slice(1, at + 1)]
   }
 
-  // Projection equirectangulaire : a l'echelle d'un circuit (3 km), l'ecart a
-  // une vraie projection est invisible. Y reste vers le haut, comme MultiViewer.
   const k = Math.cos((loop[0][1] * Math.PI) / 180)
   return {
     circuitName: data.elements[0].tags.name,
@@ -288,7 +228,6 @@ Ajoute-les dans CIRCUIT_KEYS (cherche la cle sur api.openf1.org/v1/meetings?year
   console.log(`  ${Object.keys(traces).length} traces recuperes, ${totalPts} points apres simplification`)
   if (missing.length) console.log(`  sans geometrie publiee : ${missing.join(', ')}`)
 
-  // Secours : si Jolpica ou OpenF1 tombe, le site sert ce instantane plutot qu'une page vide.
   const [driverStandings, constructorStandings, drivers] = await Promise.all([
     getJSON(`https://api.jolpi.ca/ergast/f1/${SEASON}/driverstandings/?format=json&limit=60`),
     getJSON(`https://api.jolpi.ca/ergast/f1/${SEASON}/constructorstandings/?format=json&limit=60`),
@@ -301,7 +240,6 @@ Ajoute-les dans CIRCUIT_KEYS (cherche la cle sur api.openf1.org/v1/meetings?year
     races,
     driverStandings: driverStandings.MRData.StandingsTable.StandingsLists[0] ?? null,
     constructorStandings: constructorStandings.MRData.StandingsTable.StandingsLists[0] ?? null,
-    // OpenF1 renvoie une ligne par session : on deduplique par numero de pilote.
     drivers: [...new Map(drivers.map((d) => [d.driver_number, d])).values()],
   }
   console.log(`  ${snapshot.drivers.length} pilotes, classement arrete au round ${snapshot.driverStandings?.round}`)
