@@ -1,15 +1,3 @@
-// Photos d'archive de la section Histoire.
-//
-// Liste tenue a la main, et c'est deliberé : `npm run fetch-images` interroge
-// Wikimedia Commons par mots-cles et se trompe souvent, sur sept resultats, il
-// avait rapporte une remise de trophees sans rapport, une Porsche de 1962 pour
-// l'ere electronique, une course de Formule 3 etiquetee turbo, et un logo
-// d'ecurie sous marque deposee. Seules les images verifiees a l'oeil, dont le
-// titre d'origine atteste le sujet, figurent ici.
-//
-// Licences CC0 uniquement : aucune attribution n'est juridiquement exigee, on
-// credite quand meme.
-
 export interface ArchivePhoto {
   src: string
   alt: string

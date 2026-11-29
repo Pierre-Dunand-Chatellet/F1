@@ -1,11 +1,3 @@
-// Jolpica publie ses libelles en anglais. Le site est en francais : sans cette
-// table, "Azerbaijan Grand Prix, Baku, Azerbaijan" s'affiche au milieu d'une
-// interface francaise.
-//
-// Table par circuitId plutot que par nom de course : le nom peut changer d'une
-// annee a l'autre (le GP de Bahrein 2026 se court a Sepang), l'identifiant du
-// circuit non. Un circuit absent retombe sur le libelle de l'API.
-
 import type { Race } from '../lib/types.ts'
 
 interface Label {
@@ -40,7 +32,6 @@ const LABELS: Record<string, Label> = {
   yas_marina: { gp: "Grand Prix d'Abu Dhabi", country: 'Émirats arabes unis' },
 }
 
-/** Libelles francais d'un Grand Prix, avec repli sur ceux de l'API. */
 export function localise(race: Race): { name: string; country: string; locality: string } {
   const label = LABELS[race.Circuit.circuitId]
   return {
@@ -50,15 +41,6 @@ export function localise(race: Race): { name: string; country: string; locality:
   }
 }
 
-/**
- * Jolpica donne les nationalites sous forme d'adjectif anglais ("German").
- * On affiche le pays plutot qu'un adjectif francais : "Allemagne" evite
- * l'accord de genre, qui differe entre une ecurie (allemande) et un pilote
- * (allemand) pour une seule et meme valeur d'API.
- *
- * Liste etablie sur les valeurs reellement presentes dans les donnees 2026 ;
- * une nationalite inconnue s'affiche telle quelle.
- */
 const NATIONALITIES: Record<string, string> = {
   American: 'États-Unis',
   Argentine: 'Argentine',
