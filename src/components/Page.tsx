@@ -4,30 +4,20 @@ import { Magnetic } from './ui.tsx'
 import { useReducedMotion, useSmoothScroll } from '../lib/hooks.ts'
 import { ROUTES, href } from '../lib/routes.ts'
 
-/**
- * Habillage commun aux quatre pages : barre de navigation, bandeau d'alerte,
- * pied de page. Chaque page est un document independant, donc cet habillage
- * est monte a chaque chargement, il doit rester leger.
- */
 export function Page({
   children,
   stale = false,
   bleed = false,
 }: {
   children: ReactNode
-  /** Vrai quand les donnees affichees viennent de l'instantane du build. */
   stale?: boolean
-  /** L'accueil passe sous la barre fixe ; les autres pages s'en ecartent. */
   bleed?: boolean
 }) {
   const reduced = useReducedMotion()
-  // Le defilement lisse est un confort, pas une fonctionnalite : on le coupe
-  // des que l'utilisateur demande moins de mouvement.
   useSmoothScroll(!reduced)
 
   return (
     <>
-      {/* Lien d'évitement (WCAG 2.4.1) : caché hors focus, il passe au-dessus de la barre fixe. */}
       <a
         href="#contenu"
         className="tech fixed left-[var(--gutter)] top-[-5rem] z-50 bg-accent px-4 py-3 text-void focus:top-2"
@@ -50,8 +40,6 @@ export function Page({
 
 function StaleBanner() {
   return (
-    // Colle sous la barre fixe : place dans le flux, l'avertissement passait
-    // derriere la nav et restait invisible pour qui arrive par une ancre.
     <p
       role="status"
       className="tech sticky top-[var(--nav-h)] z-30 mt-[var(--nav-h)] border-y border-accent/40 bg-[#fde8e6] px-[var(--gutter)] py-2.5 text-center text-accent"
@@ -94,7 +82,6 @@ function Credits({ stale }: { stale: boolean }) {
           name="MultiViewer"
           detail="Géométrie des tracés, figée au build"
         />
-        {/* Attribution exigee par la licence ODbL des donnees OSM. */}
         <Source
           url="https://www.openstreetmap.org/copyright"
           name="© contributeurs OpenStreetMap"

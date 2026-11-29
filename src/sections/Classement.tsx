@@ -4,13 +4,8 @@ import type { Team, TeamDriver } from '../lib/types.ts'
 
 type Row = TeamDriver & { team: string; colour: string }
 
-/** Au-dela, la liste ecrase le reste de l'accueil : la suite est repliee. */
 const VISIBLE = 10
 
-/**
- * Classement pilotes du championnat. Aucune requete en plus : il se deduit des
- * ecuries deja chargees, ou chaque pilote porte sa position et ses points.
- */
 export function Classement({ teams, round }: { teams: Team[]; round: string }) {
   const rows = useMemo<Row[]>(
     () =>

@@ -2,10 +2,6 @@ import { nextRace } from '../lib/season.ts'
 import type { Race } from '../lib/types.ts'
 import { NextRace } from './Calendar.tsx'
 
-/**
- * Premier écran : le titre à gauche, et le prochain Grand Prix sur son badge
- * d'accréditation à droite, suspendu à son cordon (identité « pass paddock »).
- */
 export function Hero({ races }: { races: Race[] }) {
   const upcoming = nextRace(races)
   const annee = new Date().getFullYear()

@@ -6,19 +6,12 @@ import { ROUTES, href } from '../lib/routes.ts'
 import { nextRace } from '../lib/season.ts'
 import type { Race, Team } from '../lib/types.ts'
 
-/**
- * Sommaire de l'accueil. Chaque entree annonce ce qu'elle contient avec une
- * donnee reelle plutot qu'une formule creuse : on sait ce qu'on va trouver
- * avant de cliquer.
- */
 export function Sommaire({ races, teams }: { races: Race[]; teams: Team[] }) {
   const teasers = useMemo(() => {
     const upcoming = nextRace(races)
     const drivers = teams.reduce((n, t) => n + t.drivers.length, 0)
 
     return {
-      // « classés » et non « engagés » : un pilote ayant change d'ecurie en cours
-      // de saison apparait dans le classement, la ou les baquets n'ont pas bouge.
       'ecuries/': teams.length
         ? `${teams.length} écuries, ${drivers} pilotes classés`
         : 'La grille',

@@ -19,23 +19,16 @@ import type { Race, RaceResult, WeekendSession } from '../lib/types.ts'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-// Les horaires arrivent en UTC : on les rend dans le fuseau du visiteur.
 const dateFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
 const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' })
 
 export function Calendar({ races }: { races: Race[] }) {
-  // Horloge lente : cette liste sert seulement a savoir quels GP sont passes.
-  // La faire battre a la seconde re-rendrait 23 lignes par seconde pour rien —
-  // le compte a rebours a sa propre horloge, a l'interieur de NextRace.
   const now = useNow(true, 60_000)
   const upcoming = nextRace(races, new Date(now))
   const listRef = useRef<HTMLOListElement>(null)
   const reduced = useReducedMotion()
   const [openRounds, setOpenRounds] = useState<string[]>([])
 
-  // Sur telephone, un seul GP deroule a la fois : deux fiches ouvertes font
-  // plusieurs ecrans de haut et on perd la liste. Sur grand ecran, on laisse
-  // comparer. Lu au clic plutot qu'en hook : aucun rendu ne depend de la largeur.
   const toggle = (round: string) =>
     setOpenRounds((rounds) =>
       rounds.includes(round)
@@ -63,7 +56,6 @@ export function Calendar({ races }: { races: Race[] }) {
       {upcoming && <NextRace race={upcoming} />}
 
       <ol ref={listRef} className="relative mt-16">
-        {/* Rail de progression : rempli par le scroll, ancre en haut. */}
         <span aria-hidden className="absolute bottom-0 left-0 top-0 w-px bg-[var(--grid-line)]" />
         <motion.span
           aria-hidden
@@ -87,7 +79,6 @@ export function Calendar({ races }: { races: Race[] }) {
 }
 
 export function NextRace({ race }: { race: Race }) {
-  // Horloge rapide confinee ici : seul ce bloc se re-rend chaque seconde.
   const now = useNow()
   const start = raceStart(race)
   const left = start ? splitDuration(start.getTime() - now) : null
@@ -95,8 +86,6 @@ export function NextRace({ race }: { race: Race }) {
 
   return (
     <Reveal>
-      {/* Le badge d'accréditation : cordon rouge, bande « Prochain Grand Prix »,
-          puis le nom, le compte à rebours et le tracé dans son cadre. */}
       <div className="relative mx-auto mt-14 w-full max-w-[36rem] lg:mt-0">
         <span aria-hidden className="cordon" />
         <article className="pass">
@@ -165,8 +154,6 @@ function RaceRow({
         onClick={() => {
           onToggle()
           if (open) return
-          // Si la fiche refermee etait au-dessus, la ligne cliquee remonte hors
-          // de l'ecran : on la ramene sous la barre une fois le repli fini.
           window.setTimeout(() => {
             const top = rowRef.current?.getBoundingClientRect().top ?? 0
             if (top < 0) rowRef.current?.scrollIntoView({ block: 'start' })
@@ -174,7 +161,6 @@ function RaceRow({
         }}
         aria-expanded={open}
         className={`pressable flex w-full items-center gap-5 py-5 pl-7 text-left transition-opacity duration-200 ${
-          // Un GP passe est estompe, sauf quand on vient de l'ouvrir pour le lire.
           past && !next && !open ? 'opacity-60' : ''
         }`}
       >
@@ -221,7 +207,6 @@ function RaceRow({
                 showCorners
                 className="aspect-square w-full"
               />
-              {/* Course passee : le classement remplace un programme devenu inutile. */}
               {past ? <Results results={results} /> : <Weekend sessions={weekend} />}
             </div>
           </motion.div>

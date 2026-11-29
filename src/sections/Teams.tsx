@@ -6,8 +6,6 @@ import { useFocusTrap } from '../lib/hooks.ts'
 import { nationality } from '../data/labels.ts'
 import type { Team } from '../lib/types.ts'
 
-// Ressort plutot que duree fixe : si on ouvre puis ferme aussitot, l'animation
-// repart de sa position courante avec sa velocite, sans repartir de zero.
 const SPRING = { type: 'spring', duration: 0.5, bounce: 0.15 } as const
 
 export function Teams({ teams }: { teams: Team[] }) {
@@ -56,7 +54,6 @@ function TeamCard({ team, onOpen }: { team: Team; onOpen: () => void }) {
     >
       <div className="flex w-full items-center justify-between">
         <span className="flex items-center gap-2.5">
-          {/* La couleur de l'écurie en pastille, comme un code d'accès sur le pass. */}
           <motion.span
             layoutId={`livery-${team.constructorId}`}
             transition={SPRING}
@@ -92,8 +89,6 @@ function TeamCard({ team, onOpen }: { team: Team; onOpen: () => void }) {
 }
 
 function TeamDetail({ team, onClose }: { team: Team; onClose: () => void }) {
-  // Le bouton Fermer est le premier element focusable de la boite : le piege
-  // l'atteint donc en premier, et rend le focus a la carte a la fermeture.
   const dialogRef = useFocusTrap<HTMLDivElement>(true)
 
   return (

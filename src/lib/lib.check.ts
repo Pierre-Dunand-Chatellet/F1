@@ -1,6 +1,3 @@
-// Self-check de la logique non triviale. `npm run check`
-// Pas de framework : des assertions, un fichier, sortie non nulle si ca casse.
-
 import assert from 'node:assert/strict'
 import {
   buildTeams,
@@ -53,8 +50,6 @@ const race = (over: Partial<Race> & Pick<Race, 'round' | 'date'>): Race =>
     ...over,
   }) as Race
 
-// --- Programme du week-end -------------------------------------------------
-
 {
   const sprint = race({
     round: '2',
@@ -72,18 +67,14 @@ const race = (over: Partial<Race> & Pick<Race, 'round' | 'date'>): Race =>
     'un week-end sprint doit etre trie chronologiquement, pas selon un ordre fige',
   )
 
-  // Les horaires arrivent en UTC : 07:00:00Z est bien 07h UTC, pas 07h locales.
   assert.equal(buildWeekend(sprint).at(-1)?.start?.toISOString(), '2026-03-15T07:00:00.000Z')
 }
 
 {
-  // Une course sans heure publiee ne doit pas produire de date invalide.
   const sansHeure = buildWeekend(race({ round: '1', date: '2026-03-08' }))
   assert.equal(sansHeure.length, 1)
   assert.equal(sansHeure[0]?.start?.toISOString(), '2026-03-08T00:00:00.000Z')
 }
-
-// --- Prochaine seance / prochain GP ---------------------------------------
 
 {
   const saison = [
@@ -96,25 +87,20 @@ const race = (over: Partial<Race> & Pick<Race, 'round' | 'date'>): Race =>
     }),
   ]
 
-  // Entre les deux courses : la prochaine seance est les essais du GP 2, pas la course.
   const entre = nextSession(saison, new Date('2026-03-10T00:00:00Z'))
   assert.equal(entre?.session.label, 'Essais libres 1')
   assert.equal(entre?.race.round, '2')
   assert.equal(nextRace(saison, new Date('2026-03-10T00:00:00Z'))?.round, '2')
 
-  // Course en cours : elle a commence, donc elle n'est plus "a venir".
   assert.equal(
     nextSession(saison, new Date('2026-03-08T04:30:00Z'))?.race.round,
     '2',
     'une seance commencee ne doit plus etre proposee',
   )
 
-  // Saison terminee : null, et surtout pas un retour au premier GP.
   assert.equal(nextSession(saison, new Date('2026-12-31T00:00:00Z')), null)
   assert.equal(nextRace(saison, new Date('2026-12-31T00:00:00Z')), null)
 }
-
-// --- Pilotes et ecuries ----------------------------------------------------
 
 {
   const brut = [
@@ -158,8 +144,6 @@ const race = (over: Partial<Race> & Pick<Race, 'round' | 'date'>): Race =>
 }
 
 {
-  // Changement d'ecurie en cours de saison : le pilote est rattache a la
-  // derniere, et les precedentes restent affichables.
   const equipes = buildTeams(
     [
       { position: '1', points: '1', wins: '0', Constructor: constructor_('red_bull', 'Red Bull') },
@@ -183,8 +167,6 @@ const race = (over: Partial<Race> & Pick<Race, 'round' | 'date'>): Race =>
   )
 }
 
-// --- Compte a rebours ------------------------------------------------------
-
 assert.deepEqual(splitDuration(0), { d: 0, h: 0, m: 0, s: 0 })
 assert.deepEqual(
   splitDuration(-5000),
@@ -193,10 +175,7 @@ assert.deepEqual(
 )
 assert.deepEqual(splitDuration(90_061_000), { d: 1, h: 1, m: 1, s: 1 })
 
-// --- Geometrie des circuits ------------------------------------------------
-
 {
-  // Un carre avec des points superflus sur chaque cote : seuls les sommets survivent.
   const carre = [
     [0, 0],
     [5, 0],
@@ -212,7 +191,6 @@ assert.deepEqual(splitDuration(90_061_000), { d: 1, h: 1, m: 1, s: 1 })
   assert.deepEqual(simplifie[0], [0, 0], 'le premier point est conserve')
   assert.deepEqual(simplifie.at(-1), [0, 5], 'le dernier point est conserve')
 
-  // Un ecart superieur a la tolerance doit survivre : c'est ce qui sauve les epingles.
   const epingle = [
     [0, 0],
     [5, 4],
@@ -223,7 +201,6 @@ assert.deepEqual(splitDuration(90_061_000), { d: 1, h: 1, m: 1, s: 1 })
 }
 
 {
-  // toTrace doit ramener n'importe quelle echelle dans le viewBox, marges comprises.
   const trace = toTrace({
     circuitName: 'Test',
     rotation: 0,
@@ -239,11 +216,9 @@ assert.deepEqual(splitDuration(90_061_000), { d: 1, h: 1, m: 1, s: 1 })
 }
 
 {
-  // Controle sur les donnees reellement generees.
   const traces = Object.entries(CIRCUIT_TRACES)
   assert.ok(traces.length >= 20, `seulement ${traces.length} traces generes`)
 
-  // Traces de secours (OSM, OpenF1) : aucune source ne numerote leurs virages.
   const SANS_VIRAGES = ['sepang', 'madring']
 
   for (const [id, t] of traces) {
@@ -253,32 +228,23 @@ assert.deepEqual(splitDuration(90_061_000), { d: 1, h: 1, m: 1, s: 1 })
     if (!SANS_VIRAGES.includes(id)) assert.ok(t.corners.length > 0, `${id} : aucun virage`)
   }
 
-  // Un GP sans geometrie publiee est permis ; un trace vide ne l'est pas.
   for (const r of SEASON_SNAPSHOT.races) {
     const t = CIRCUIT_TRACES[r.Circuit.circuitId]
     if (t) assert.ok(t.path.length > 50, `${r.Circuit.circuitId} : trace vide`)
   }
 }
 
-// --- Photos d'archive ------------------------------------------------------
-
 for (const photo of ARCHIVE) {
-  // Chemin relatif obligatoire : il est resolu contre BASE_URL a l'affichage.
-  // Un chemin commencant par '/' court-circuiterait la base et casserait le
-  // jour ou le site changerait de sous-dossier.
   assert.ok(!photo.src.startsWith('/'), `${photo.src} : chemin absolu interdit`)
   assert.ok(existsSync(`public/${photo.src}`), `${photo.src} : fichier absent de public/`)
   assert.ok(photo.alt.length > 30, `${photo.src} : texte alternatif trop court`)
   assert.ok(photo.licence === 'CC0' || /public domain/i.test(photo.licence), `${photo.src} : licence non libre`)
 }
 
-// --- Recollage des segments OSM --------------------------------------------
-
-// Carre A-B-C-D donne dans le desordre, dont un segment saisi a l'envers.
 assert.deepEqual(
   chainWays([
     [[0, 0], [1, 0]],
-    [[0, 1], [1, 1]], // a l'envers : de D vers C
+    [[0, 1], [1, 1]],
     [[1, 0], [1, 1]],
     [[0, 1], [0, 0]],
   ]),
@@ -286,14 +252,10 @@ assert.deepEqual(
 )
 assert.throws(() => chainWays([[[0, 0], [1, 0]], [[5, 5], [6, 6]]]), /discontinu/)
 
-// --- Ecart au classement --------------------------------------------------
-
 const result = (positionText: string, laps: string, status: string, time?: string) =>
   ({ positionText, laps, status, Time: time ? { time } : undefined }) as RaceResult
 
-// Cas reels de l'Australie 2026 (Russell vainqueur en 58 tours).
 assert.equal(resultGap(result('2', '58', 'Finished', '+2.974'), 58), '+2.974')
-// Double : le temps fourni est relatif a un autre pilote, on l'ignore.
 assert.equal(resultGap(result('7', '57', 'Lapped', '+4.593'), 58), '+1 tour')
 assert.equal(resultGap(result('16', '55', 'Lapped', '+7.850'), 58), '+3 tours')
 assert.equal(resultGap(result('R', '43', 'Lapped'), 58), 'Non classé')

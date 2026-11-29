@@ -1,7 +1,3 @@
-// Acces aux donnees de la saison : une seule passe de requetes au demarrage,
-// partagee par toutes les sections. Si une API tombe, on sert l'instantane
-// genere au build plutot qu'une page vide.
-
 import { useEffect, useState } from 'react'
 import { SEASON_SNAPSHOT } from '../data/season.snapshot.ts'
 import { buildTeams, dedupeDrivers } from './season.ts'
@@ -32,7 +28,6 @@ export interface SeasonData {
   races: Race[]
   teams: Team[]
   round: string
-  /** true quand au moins une API n'a pas repondu et qu'on sert l'instantane. */
   stale: boolean
   loading: boolean
 }
@@ -57,8 +52,6 @@ function fromSnapshot(snapshot: SeasonSnapshot, stale: boolean): Omit<SeasonData
 }
 
 export function useSeason(): SeasonData {
-  // Premier rendu immediat depuis l'instantane : la page n'est jamais vide,
-  // et les traces de circuits s'animent sans attendre le reseau.
   const [data, setData] = useState<Omit<SeasonData, 'loading'>>(() =>
     fromSnapshot(SEASON_SNAPSHOT, false),
   )
@@ -93,8 +86,6 @@ export function useSeason(): SeasonData {
         })
       } catch (err) {
         if (signal.aborted) return
-        // Panne d'API : on garde l'instantane et on le signale a l'utilisateur
-        // plutot que de faire passer des donnees figees pour du temps reel.
         console.warn('Donnees live indisponibles, repli sur l instantane du build.', err)
         setData(fromSnapshot(SEASON_SNAPSHOT, true))
       } finally {
@@ -113,17 +104,11 @@ interface JolpicaResults {
   MRData: { RaceTable: { Races: { Results: RaceResult[] }[] } }
 }
 
-/**
- * Classement d'une course passee, charge seulement quand on ouvre sa ligne :
- * 23 requetes au demarrage pour des tableaux que personne n'ouvre, non.
- * null = en cours, [] = pas encore publie, 'erreur' = API injoignable.
- */
 export function useRaceResults(round: string, enabled: boolean): RaceResult[] | null | 'erreur' {
   const [results, setResults] = useState<RaceResult[] | null | 'erreur'>(null)
   const loaded = results !== null && results !== 'erreur'
 
   useEffect(() => {
-    // Deja charge : une ligne refermee puis rouverte ne refait pas la requete.
     if (!enabled || loaded) return
     const controller = new AbortController()
     setResults(null)
