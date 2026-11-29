@@ -1,19 +1,10 @@
-// Contenu editorial de la section Histoire. Ecrit a la main : aucune API ne
-// fournit ca, et c'est un recit, pas un jeu de donnees.
-//
-// Les textes sont calibres court (~45 mots) : ils doivent tenir dans un panneau
-// de la frise sans deborder, sur un ecran d'ordinateur portable.
-
 export interface Era {
   id: string
   years: string
   title: string
-  /** La rupture technique qui definit la periode. */
   breakthrough: string
-  /** Le duel qui l'a racontee. */
   rivalry: string
   text: string
-  /** Chiffre marquant, affiche en grand. */
   figure: { value: string; label: string }
   image?: { src: string; alt: string; credit: string; licence: string }
 }
