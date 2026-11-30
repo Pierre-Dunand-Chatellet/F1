@@ -116,7 +116,7 @@ body {
 .line-mask > span {
   display: block;
   transform: translateY(102%);
-  animation: line-rise 0.9s var(--ease-out) forwards;
+  animation: line-rise 0.3s var(--ease-out) forwards;
   animation-delay: var(--line-delay, 0ms);
 }
 @keyframes line-rise {
