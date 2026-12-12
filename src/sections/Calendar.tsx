@@ -53,7 +53,7 @@ export function Calendar({ races }: { races: Race[] }) {
         lede="Vingt-trois Grands Prix, six week-ends sprint. Les horaires sont convertis dans votre fuseau."
       />
 
-      {upcoming && <NextRace race={upcoming} />}
+      {upcoming ? <NextRace race={upcoming} /> : <FinDeSaison races={races} />}
 
       <ol ref={listRef} className="relative mt-16">
         <span aria-hidden className="absolute bottom-0 left-0 top-0 w-px bg-[var(--grid-line)]" />
@@ -113,6 +113,32 @@ export function NextRace({ race }: { race: Race }) {
               colour="var(--color-cordon)"
               className="aspect-square w-full self-start rounded-xl border-2 border-ink p-3"
             />
+          </div>
+        </article>
+      </div>
+    </Reveal>
+  )
+}
+
+export function FinDeSaison({ races }: { races: Race[] }) {
+  const annee = Number(races[0]?.season)
+  if (!annee) return null
+
+  return (
+    <Reveal>
+      <div className="relative mx-auto mt-14 w-full max-w-[36rem] lg:mt-0">
+        <span aria-hidden className="cordon" />
+        <article className="pass">
+          <div className="pass-bande">
+            <p className="tech text-[1.1rem]">Saison {annee} terminée</p>
+            <p className="tech">{races.length} manches</p>
+          </div>
+          <div className="p-6">
+            <h2 className="display text-[clamp(2rem,4vw,3.2rem)]">Rendez-vous en {annee + 1}</h2>
+            <p className="mt-3 text-carbon-300">
+              Le dernier Grand Prix est passé. Le site repartira avec la prochaine saison : nouveau
+              calendrier, classements remis à zéro et compte à rebours avant la première course.
+            </p>
           </div>
         </article>
       </div>
