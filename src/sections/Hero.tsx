@@ -1,10 +1,10 @@
 import { nextRace } from '../lib/season.ts'
 import type { Race } from '../lib/types.ts'
-import { NextRace } from './Calendar.tsx'
+import { FinDeSaison, NextRace } from './Calendar.tsx'
 
 export function Hero({ races }: { races: Race[] }) {
   const upcoming = nextRace(races)
-  const annee = new Date().getFullYear()
+  const annee = races[0]?.season ?? new Date().getFullYear()
 
   return (
     <section
@@ -29,13 +29,15 @@ export function Hero({ races }: { races: Race[] }) {
 
         <p className="line-mask mt-8 max-w-md text-[1.05rem] leading-relaxed text-carbon-300">
           <span style={{ '--line-delay': '380ms' } as React.CSSProperties}>
-            Onze écuries, vingt-trois Grands Prix, soixante-quinze ans d'histoire. La saison en
-            cours, mise à jour à chaque course.
+            Onze écuries, vingt-trois Grands Prix, soixante-quinze ans d'histoire.{' '}
+            {upcoming
+              ? 'La saison en cours, mise à jour à chaque course.'
+              : 'La saison est terminée, les résultats restent en ligne.'}
           </span>
         </p>
       </div>
 
-      {upcoming && <NextRace race={upcoming} />}
+      {upcoming ? <NextRace race={upcoming} /> : <FinDeSaison races={races} />}
     </section>
   )
 }
