@@ -8,27 +8,16 @@ import {
   resultGap,
   splitDuration,
   teamColours,
-} from './season.ts'
-// @ts-expect-error, script de build en JS, pas de declarations de types.
-import { chainWays, simplify, toTrace } from '../../scripts/fetch-data.mjs'
-import { existsSync } from 'node:fs'
-import { ARCHIVE } from '../data/archive.ts'
-import { CIRCUIT_TRACES } from '../data/circuits.generated.ts'
-import { SEASON_SNAPSHOT } from '../data/season.snapshot.ts'
-import type { ConstructorStanding, DriverStanding, OpenF1Driver, Race, RaceResult } from './types.ts'
+} from '../js/calculs.js'
 
-const constructor_ = (constructorId: string, name: string) => ({
+const constructor_ = (constructorId, name) => ({
   constructorId,
   name,
   nationality: 'X',
   url: '',
 })
 
-const standing = (
-  position: string,
-  driverId: string,
-  ...constructorIds: string[]
-): DriverStanding => ({
+const standing = (position, driverId, ...constructorIds) => ({
   position,
   points: '10',
   wins: '0',
@@ -36,19 +25,18 @@ const standing = (
   Constructors: constructorIds.map((id) => constructor_(id, id)),
 })
 
-const race = (over: Partial<Race> & Pick<Race, 'round' | 'date'>): Race =>
-  ({
-    season: '2026',
-    raceName: `GP ${over.round}`,
+const race = (over) => ({
+  season: '2026',
+  raceName: `GP ${over.round}`,
+  url: '',
+  Circuit: {
+    circuitId: 'x',
+    circuitName: 'X',
     url: '',
-    Circuit: {
-      circuitId: 'x',
-      circuitName: 'X',
-      url: '',
-      Location: { lat: '0', long: '0', locality: 'X', country: 'X' },
-    },
-    ...over,
-  }) as Race
+    Location: { lat: '0', long: '0', locality: 'X', country: 'X' },
+  },
+  ...over,
+})
 
 {
   const sprint = race({
@@ -107,7 +95,7 @@ const race = (over: Partial<Race> & Pick<Race, 'round' | 'date'>): Race =>
     { driver_number: 1, team_name: 'McLaren', team_colour: 'F47600' },
     { driver_number: 1, team_name: 'McLaren', team_colour: 'F47600' },
     { driver_number: 44, team_name: 'Ferrari', team_colour: null },
-  ] as OpenF1Driver[]
+  ]
 
   assert.equal(dedupeDrivers(brut).length, 2, 'OpenF1 renvoie une ligne par session')
 
@@ -118,7 +106,7 @@ const race = (over: Partial<Race> & Pick<Race, 'round' | 'date'>): Race =>
 }
 
 {
-  const constructors: ConstructorStanding[] = [
+  const constructors = [
     { position: '1', points: '500', wins: '8', Constructor: constructor_('mercedes', 'Mercedes') },
     { position: '2', points: '400', wins: '2', Constructor: constructor_('red_bull', 'Red Bull') },
   ]
@@ -175,85 +163,12 @@ assert.deepEqual(
 )
 assert.deepEqual(splitDuration(90_061_000), { d: 1, h: 1, m: 1, s: 1 })
 
-{
-  const carre = [
-    [0, 0],
-    [5, 0],
-    [10, 0],
-    [10, 5],
-    [10, 10],
-    [5, 10],
-    [0, 10],
-    [0, 5],
-  ]
-  const simplifie = simplify(carre, 0.5)
-  assert.ok(simplifie.length < carre.length, 'les points alignes doivent disparaitre')
-  assert.deepEqual(simplifie[0], [0, 0], 'le premier point est conserve')
-  assert.deepEqual(simplifie.at(-1), [0, 5], 'le dernier point est conserve')
-
-  const epingle = [
-    [0, 0],
-    [5, 4],
-    [10, 0],
-  ]
-  assert.equal(simplify(epingle, 0.5).length, 3, 'une epingle ne doit pas etre rabotee')
-  assert.equal(simplify(epingle, 10).length, 2, 'sous une tolerance large, elle disparait')
-}
-
-{
-  const trace = toTrace({
-    circuitName: 'Test',
-    rotation: 0,
-    x: [0, 10_000, 10_000, 0],
-    y: [0, 0, 5_000, 5_000],
-    corners: [{ number: 1, trackPosition: { x: 10_000, y: 0 } }],
-  })
-
-  const coords = (trace.path.match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
-  assert.ok(Math.min(...coords) >= 0 && Math.max(...coords) <= 1000, 'le trace sort du viewBox')
-  assert.ok(trace.path.startsWith('M') && trace.path.endsWith('Z'), 'le path doit etre ferme')
-  assert.equal(trace.corners[0].n, 1)
-}
-
-{
-  const traces = Object.entries(CIRCUIT_TRACES)
-  assert.ok(traces.length >= 20, `seulement ${traces.length} traces generes`)
-
-  const SANS_VIRAGES = ['sepang', 'madring']
-
-  for (const [id, t] of traces) {
-    const coords = (t.path.match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
-    assert.ok(Math.min(...coords) >= 0 && Math.max(...coords) <= 1000, `${id} sort du viewBox`)
-    assert.ok(t.path.endsWith('Z'), `${id} : trace non ferme`)
-    if (!SANS_VIRAGES.includes(id)) assert.ok(t.corners.length > 0, `${id} : aucun virage`)
-  }
-
-  for (const r of SEASON_SNAPSHOT.races) {
-    const t = CIRCUIT_TRACES[r.Circuit.circuitId]
-    if (t) assert.ok(t.path.length > 50, `${r.Circuit.circuitId} : trace vide`)
-  }
-}
-
-for (const photo of ARCHIVE) {
-  assert.ok(!photo.src.startsWith('/'), `${photo.src} : chemin absolu interdit`)
-  assert.ok(existsSync(`public/${photo.src}`), `${photo.src} : fichier absent de public/`)
-  assert.ok(photo.alt.length > 30, `${photo.src} : texte alternatif trop court`)
-  assert.ok(photo.licence === 'CC0' || /public domain/i.test(photo.licence), `${photo.src} : licence non libre`)
-}
-
-assert.deepEqual(
-  chainWays([
-    [[0, 0], [1, 0]],
-    [[0, 1], [1, 1]],
-    [[1, 0], [1, 1]],
-    [[0, 1], [0, 0]],
-  ]),
-  [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]],
-)
-assert.throws(() => chainWays([[[0, 0], [1, 0]], [[5, 5], [6, 6]]]), /discontinu/)
-
-const result = (positionText: string, laps: string, status: string, time?: string) =>
-  ({ positionText, laps, status, Time: time ? { time } : undefined }) as RaceResult
+const result = (positionText, laps, status, time) => ({
+  positionText,
+  laps,
+  status,
+  Time: time ? { time } : undefined,
+})
 
 assert.equal(resultGap(result('2', '58', 'Finished', '+2.974'), 58), '+2.974')
 assert.equal(resultGap(result('7', '57', 'Lapped', '+4.593'), 58), '+1 tour')
@@ -263,4 +178,4 @@ assert.equal(resultGap(result('R', '21', 'Retired'), 58), 'Abandon')
 assert.equal(resultGap(result('W', '0', 'Did not start'), 58), 'Non partant')
 assert.equal(resultGap(result('D', '58', 'Disqualified', '+9.000'), 58), 'Disqualifié')
 
-console.log('check : tout passe')
+console.log('calculs : tout passe')

@@ -1,12 +1,4 @@
-import type { Race } from '../lib/types.ts'
-
-interface Label {
-  gp: string
-  country: string
-  locality?: string
-}
-
-const LABELS: Record<string, Label> = {
+const LABELS = {
   albert_park: { gp: "Grand Prix d'Australie", country: 'Australie' },
   shanghai: { gp: 'Grand Prix de Chine', country: 'Chine' },
   suzuka: { gp: 'Grand Prix du Japon', country: 'Japon' },
@@ -32,7 +24,7 @@ const LABELS: Record<string, Label> = {
   yas_marina: { gp: "Grand Prix d'Abu Dhabi", country: 'Émirats arabes unis' },
 }
 
-export function localise(race: Race): { name: string; country: string; locality: string } {
+export function localise(race) {
   const label = LABELS[race.Circuit.circuitId]
   return {
     name: label?.gp ?? race.raceName,
@@ -41,7 +33,7 @@ export function localise(race: Race): { name: string; country: string; locality:
   }
 }
 
-const NATIONALITIES: Record<string, string> = {
+const NATIONALITIES = {
   American: 'États-Unis',
   Argentine: 'Argentine',
   Australian: 'Australie',
@@ -65,4 +57,4 @@ const NATIONALITIES: Record<string, string> = {
   Thai: 'Thaïlande',
 }
 
-export const nationality = (value: string): string => NATIONALITIES[value] ?? value
+export const nationality = (value) => NATIONALITIES[value] ?? value

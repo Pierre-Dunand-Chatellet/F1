@@ -17,9 +17,198 @@
     <meta property="og:site_name" content="Pierre Dunand-Chatellet" />
     <meta property="og:locale" content="fr_FR" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/f1/style.css?v=20261216-1" />
+    <script type="module" src="/f1/js/accueil.js?v=20261216-1"></script>
+    <link rel="modulepreload" href="/f1/js/commun.js?v=20261216-1" />
+    <link rel="modulepreload" href="/f1/js/calculs.js?v=20261216-1" />
+    <link rel="modulepreload" href="/f1/js/libelles.js?v=20261216-1" />
+    <link rel="preload" href="/f1/data/saison.json?v=20261216-1" as="fetch" crossorigin />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/pages/accueil.tsx"></script>
+    <a class="evitement tech" href="#contenu">Aller au contenu</a>
+
+    <nav class="barre" aria-label="Navigation principale">
+      <a class="tech pressable" href="/f1/" aria-label="Accueil">F1, saison 2026</a>
+      <ul>
+        <li><a class="tech pressable" href="/f1/ecuries/">Écuries</a></li>
+        <li><a class="tech pressable" href="/f1/calendrier/">Calendrier</a></li>
+        <li><a class="tech pressable" href="/f1/histoire/">Histoire</a></li>
+      </ul>
+    </nav>
+
+    <p id="bandeau" role="status" class="bandeau tech" hidden>
+      Données temps réel indisponibles, affichage de la dernière sauvegarde
+    </p>
+
+    <main id="contenu" tabindex="-1" class="plein">
+      <section id="hero" class="hero">
+        <div>
+          <p class="tech accent masque">
+            <span style="--delai: 80ms">Championnat du monde FIA, saison <span data-annee>2026</span></span>
+          </p>
+          <h1 class="display">
+            <span class="masque"><span style="--delai: 160ms">Formule 1,</span></span>
+            <span class="masque"><span style="--delai: 240ms">saison <span data-annee>2026</span></span></span>
+          </h1>
+          <p class="hero-texte masque">
+            <span style="--delai: 380ms">
+              Onze écuries, vingt-trois Grands Prix, soixante-quinze ans d'histoire.
+              <span id="etat-saison">La saison est terminée, les résultats restent en ligne.</span>
+            </span>
+          </p>
+        </div>
+
+        <div id="prochain" class="passe" hidden>
+          <span aria-hidden="true" class="cordon"></span>
+          <article class="carte">
+            <div class="carte-bande">
+              <p class="tech">Prochain Grand Prix</p>
+              <p class="tech">Manche <span data-champ="manche"></span></p>
+            </div>
+            <div class="carte-corps avec-circuit">
+              <div>
+                <h2 class="display" data-champ="nom"></h2>
+                <p class="doux" data-champ="lieu"></p>
+                <div class="rebours display tabular">
+                  <span><span data-champ="jours">00</span><span class="tech discret">jours</span></span>
+                  <span><span data-champ="heures">00</span><span class="tech discret">heures</span></span>
+                  <span><span data-champ="minutes">00</span><span class="tech discret">min</span></span>
+                  <span><span class="accent" data-champ="secondes">00</span><span class="tech discret">sec</span></span>
+                </div>
+              </div>
+              <div class="circuit"></div>
+            </div>
+          </article>
+        </div>
+
+        <div id="fin-de-saison" class="passe">
+          <span aria-hidden="true" class="cordon"></span>
+          <article class="carte">
+            <div class="carte-bande">
+              <p class="tech">Saison <span data-champ="annee">2026</span> terminée</p>
+              <p class="tech"><span data-champ="manches">23</span> manches</p>
+            </div>
+            <div class="carte-corps">
+              <div>
+                <h2 class="display">Rendez-vous en <span data-champ="suivante">2027</span></h2>
+                <p class="doux">
+                  Le dernier Grand Prix est passé. Le site repartira avec la prochaine saison : nouveau
+                  calendrier, classements remis à zéro et compte à rebours avant la première course.
+                </p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="classement" class="section classement">
+        <header class="entete">
+          <p class="tech accent">Championnat</p>
+          <h2 class="display">Classement</h2>
+          <p class="chapo" id="classement-manche">Pilotes, après la manche 23.</p>
+        </header>
+        <ol id="classement-tete" class="lignes"></ol>
+        <details id="classement-autres" hidden>
+          <summary class="pressable tech">
+            <span class="ferme">Voir les <span id="classement-nombre"></span> autres pilotes</span>
+            <span class="ouvert">Replier</span>
+          </summary>
+          <ol id="classement-suite" class="lignes" start="11"></ol>
+        </details>
+      </section>
+
+      <section class="section">
+        <ul class="sommaire">
+          <li>
+            <a class="pressable" href="/f1/ecuries/">
+              <span aria-hidden="true" class="zone zone-1">1</span>
+              <span class="identite">
+                <span class="display">Écuries</span>
+                <span class="doux" id="sommaire-ecuries">11 écuries, 25 pilotes classés</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="pressable" href="/f1/calendrier/">
+              <span aria-hidden="true" class="zone zone-2">2</span>
+              <span class="identite">
+                <span class="display">Calendrier</span>
+                <span class="doux" id="sommaire-calendrier">23 Grands Prix</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="pressable" href="/f1/histoire/">
+              <span aria-hidden="true" class="zone zone-3">3</span>
+              <span class="identite">
+                <span class="display">Histoire</span>
+                <span class="doux" id="sommaire-histoire">9 époques, de 1950 à aujourd’hui</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <nav aria-label="Pages du site">
+        <ul class="pied-pages">
+          <li>
+            <a class="pressable" href="/f1/ecuries/"><span aria-hidden="true" class="zone zone-1">1</span>Écuries</a>
+          </li>
+          <li>
+            <a class="pressable" href="/f1/calendrier/"><span aria-hidden="true" class="zone zone-2">2</span>Calendrier</a>
+          </li>
+          <li>
+            <a class="pressable" href="/f1/histoire/"><span aria-hidden="true" class="zone zone-3">3</span>Histoire</a>
+          </li>
+        </ul>
+      </nav>
+
+      <p class="pied-titre tech discret">Sources</p>
+      <ul class="pied-sources">
+        <li>
+          <a class="pressable" href="https://jolpi.ca/" target="_blank" rel="noreferrer noopener">Jolpica-F1</a>
+          <span>Calendrier, classements pilotes et constructeurs</span>
+        </li>
+        <li>
+          <a class="pressable" href="https://openf1.org/" target="_blank" rel="noreferrer noopener">OpenF1</a>
+          <span>Grille, couleurs d’écurie et tracé de Madrid</span>
+        </li>
+        <li>
+          <a class="pressable" href="https://multiviewer.app/" target="_blank" rel="noreferrer noopener">MultiViewer</a>
+          <span>Géométrie des tracés, figée au build</span>
+        </li>
+        <li>
+          <a class="pressable" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">© contributeurs OpenStreetMap</a>
+          <span>Tracé de Sepang, licence ODbL</span>
+        </li>
+      </ul>
+
+      <p class="pied-note">
+        Site non officiel, sans lien avec la Formula One World Championship Limited. Les noms
+        d’écuries et de Grands Prix sont cités à titre informatif. Aucune image officielle n’est
+        reproduite : les tracés sont des rendus vectoriels, les identités visuelles des compositions
+        typographiques, et les deux photos d’archive proviennent du fonds Anefo, en CC0.
+        <span id="note-sauvegarde" hidden>
+          Les données affichées proviennent actuellement d’une sauvegarde locale.
+        </span>
+      </p>
+
+      <p class="pied-liens">
+        <span class="aimant"><a class="pressable" href="https://dunandchatellet.fr/">← dunandchatellet.fr</a></span>
+        <span class="aimant"><a class="pressable" href="https://dunandchatellet.fr/mentions-legales.html">Mentions légales</a></span>
+      </p>
+    </footer>
+
+    <template id="gabarit-pilote">
+      <li>
+        <span class="rang tech tabular" data-champ="position"></span>
+        <span aria-hidden="true" class="couleur"></span>
+        <span class="identite tronque"><span class="large doux" data-champ="prenom"></span><span data-champ="nom"></span><span class="large tech discret" data-champ="ecurie"></span></span>
+        <span class="large tech tabular discret" data-champ="victoires"></span>
+        <span class="total display tabular" data-champ="points"></span>
+      </li>
+    </template>
   </body>
 </html>
