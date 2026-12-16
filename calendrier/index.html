@@ -17,9 +17,187 @@
     <meta property="og:site_name" content="Pierre Dunand-Chatellet" />
     <meta property="og:locale" content="fr_FR" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/f1/style.css?v=20261216-1" />
+    <script type="module" src="/f1/js/calendrier.js?v=20261216-1"></script>
+    <link rel="modulepreload" href="/f1/js/commun.js?v=20261216-1" />
+    <link rel="modulepreload" href="/f1/js/calculs.js?v=20261216-1" />
+    <link rel="modulepreload" href="/f1/js/libelles.js?v=20261216-1" />
+    <link rel="preload" href="/f1/data/saison.json?v=20261216-1" as="fetch" crossorigin />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/pages/calendrier.tsx"></script>
+    <a class="evitement tech" href="#contenu">Aller au contenu</a>
+
+    <nav class="barre" aria-label="Navigation principale">
+      <a class="tech pressable" href="/f1/" aria-label="Accueil">F1, saison 2026</a>
+      <ul>
+        <li><a class="tech pressable" href="/f1/ecuries/">Écuries</a></li>
+        <li><a class="tech pressable" href="/f1/calendrier/" aria-current="page">Calendrier</a></li>
+        <li><a class="tech pressable" href="/f1/histoire/">Histoire</a></li>
+      </ul>
+    </nav>
+
+    <p id="bandeau" role="status" class="bandeau tech" hidden>
+      Données temps réel indisponibles, affichage de la dernière sauvegarde
+    </p>
+
+    <main id="contenu" tabindex="-1">
+      <section id="calendrier" class="section">
+        <header class="entete">
+          <p class="tech repere"><span aria-hidden="true" class="zone zone-2">2</span>Saison</p>
+          <h1 class="display">Calendrier</h1>
+          <p class="chapo">Vingt-trois Grands Prix, six week-ends sprint. Les horaires sont convertis dans votre fuseau.</p>
+        </header>
+
+        <div id="prochain" class="passe" hidden>
+          <span aria-hidden="true" class="cordon"></span>
+          <article class="carte">
+            <div class="carte-bande">
+              <p class="tech">Prochain Grand Prix</p>
+              <p class="tech">Manche <span data-champ="manche"></span></p>
+            </div>
+            <div class="carte-corps avec-circuit">
+              <div>
+                <h2 class="display" data-champ="nom"></h2>
+                <p class="doux" data-champ="lieu"></p>
+                <div class="rebours display tabular">
+                  <span><span data-champ="jours">00</span><span class="tech discret">jours</span></span>
+                  <span><span data-champ="heures">00</span><span class="tech discret">heures</span></span>
+                  <span><span data-champ="minutes">00</span><span class="tech discret">min</span></span>
+                  <span><span class="accent" data-champ="secondes">00</span><span class="tech discret">sec</span></span>
+                </div>
+              </div>
+              <div class="circuit"></div>
+            </div>
+          </article>
+        </div>
+
+        <div id="fin-de-saison" class="passe">
+          <span aria-hidden="true" class="cordon"></span>
+          <article class="carte">
+            <div class="carte-bande">
+              <p class="tech">Saison <span data-champ="annee">2026</span> terminée</p>
+              <p class="tech"><span data-champ="manches">23</span> manches</p>
+            </div>
+            <div class="carte-corps">
+              <div>
+                <h2 class="display">Rendez-vous en <span data-champ="suivante">2027</span></h2>
+                <p class="doux">
+                  Le dernier Grand Prix est passé. Le site repartira avec la prochaine saison : nouveau
+                  calendrier, classements remis à zéro et compte à rebours avant la première course.
+                </p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <ol id="manches" class="manches"></ol>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <nav aria-label="Pages du site">
+        <ul class="pied-pages">
+          <li>
+            <a class="pressable" href="/f1/ecuries/"><span aria-hidden="true" class="zone zone-1">1</span>Écuries</a>
+          </li>
+          <li>
+            <a class="pressable" href="/f1/calendrier/"><span aria-hidden="true" class="zone zone-2">2</span>Calendrier</a>
+          </li>
+          <li>
+            <a class="pressable" href="/f1/histoire/"><span aria-hidden="true" class="zone zone-3">3</span>Histoire</a>
+          </li>
+        </ul>
+      </nav>
+
+      <p class="pied-titre tech discret">Sources</p>
+      <ul class="pied-sources">
+        <li>
+          <a class="pressable" href="https://jolpi.ca/" target="_blank" rel="noreferrer noopener">Jolpica-F1</a>
+          <span>Calendrier, classements pilotes et constructeurs</span>
+        </li>
+        <li>
+          <a class="pressable" href="https://openf1.org/" target="_blank" rel="noreferrer noopener">OpenF1</a>
+          <span>Grille, couleurs d’écurie et tracé de Madrid</span>
+        </li>
+        <li>
+          <a class="pressable" href="https://multiviewer.app/" target="_blank" rel="noreferrer noopener">MultiViewer</a>
+          <span>Géométrie des tracés, figée au build</span>
+        </li>
+        <li>
+          <a class="pressable" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">© contributeurs OpenStreetMap</a>
+          <span>Tracé de Sepang, licence ODbL</span>
+        </li>
+      </ul>
+
+      <p class="pied-note">
+        Site non officiel, sans lien avec la Formula One World Championship Limited. Les noms
+        d’écuries et de Grands Prix sont cités à titre informatif. Aucune image officielle n’est
+        reproduite : les tracés sont des rendus vectoriels, les identités visuelles des compositions
+        typographiques, et les deux photos d’archive proviennent du fonds Anefo, en CC0.
+        <span id="note-sauvegarde" hidden>
+          Les données affichées proviennent actuellement d’une sauvegarde locale.
+        </span>
+      </p>
+
+      <p class="pied-liens">
+        <span class="aimant"><a class="pressable" href="https://dunandchatellet.fr/">← dunandchatellet.fr</a></span>
+        <span class="aimant"><a class="pressable" href="https://dunandchatellet.fr/mentions-legales.html">Mentions légales</a></span>
+      </p>
+    </footer>
+
+    <template id="gabarit-manche">
+      <li>
+        <button type="button" class="manche pressable" aria-expanded="false">
+          <span class="manche-numero tech tabular discret" data-champ="manche"></span>
+          <span class="identite-manche">
+            <span class="manche-nom tronque" data-champ="nom"></span>
+            <span class="tech discret" data-champ="lieu"></span>
+          </span>
+          <span class="sprint large tech">Sprint</span>
+          <span class="manche-date large tech tabular doux" data-champ="date"></span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <div class="volet"><div></div></div>
+      </li>
+    </template>
+
+    <template id="gabarit-details">
+      <div class="details">
+        <div class="circuit"></div>
+      </div>
+    </template>
+
+    <template id="gabarit-programme">
+      <div>
+        <p class="tech doux">Programme du week-end</p>
+        <ul class="lignes programme"></ul>
+      </div>
+    </template>
+
+    <template id="gabarit-seance">
+      <li>
+        <span data-champ="nom"></span>
+        <span class="horaire tabular" data-champ="horaire"></span>
+      </li>
+    </template>
+
+    <template id="gabarit-classement">
+      <div>
+        <p class="tech doux">Classement de la course</p>
+        <ol class="lignes resultats"></ol>
+      </div>
+    </template>
+
+    <template id="gabarit-resultat">
+      <li>
+        <span class="rang tech tabular" data-champ="position"></span>
+        <span aria-hidden="true" class="couleur"></span>
+        <span class="identite tronque"><span class="large doux" data-champ="prenom"></span><span data-champ="nom"></span><span class="large tech discret" data-champ="ecurie"></span><span class="meilleur-tour tech accent" title="Meilleur tour en course">MT</span></span>
+        <span class="ecart tabular" data-champ="ecart"></span>
+        <span class="gain tech tabular discret" data-champ="points"></span>
+      </li>
+    </template>
   </body>
 </html>

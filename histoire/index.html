@@ -17,9 +17,374 @@
     <meta property="og:site_name" content="Pierre Dunand-Chatellet" />
     <meta property="og:locale" content="fr_FR" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/f1/style.css?v=20261216-1" />
+    <link rel="preload" href="/f1/fonts/BarlowCondensed-800-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/f1/fonts/BarlowCondensed-600-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/f1/fonts/SchibstedGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="module" src="/f1/js/histoire.js?v=20261216-1"></script>
+    <link rel="modulepreload" href="/f1/js/commun.js?v=20261216-1" />
+    <link rel="modulepreload" href="/f1/js/calculs.js?v=20261216-1" />
+    <link rel="modulepreload" href="/f1/js/libelles.js?v=20261216-1" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/pages/histoire.tsx"></script>
+    <a class="evitement tech" href="#contenu">Aller au contenu</a>
+
+    <nav class="barre" aria-label="Navigation principale">
+      <a class="tech pressable" href="/f1/" aria-label="Accueil">F1, saison 2026</a>
+      <ul>
+        <li><a class="tech pressable" href="/f1/ecuries/">Écuries</a></li>
+        <li><a class="tech pressable" href="/f1/calendrier/">Calendrier</a></li>
+        <li><a class="tech pressable" href="/f1/histoire/" aria-current="page">Histoire</a></li>
+      </ul>
+    </nav>
+
+    <main id="contenu" tabindex="-1">
+      <section id="histoire" class="section epoques">
+        <div class="epoques-cadre">
+          <header class="entete">
+            <p class="tech repere"><span aria-hidden="true" class="zone zone-3">3</span>Archives</p>
+            <div class="epoques-titre">
+              <h1 class="display">Soixante-quinze ans</h1>
+              <p class="chapo">
+                Chaque époque <span class="empile">de la Formule 1 </span>tient dans une rupture technique et un duel.
+              </p>
+            </div>
+          </header>
+
+          <div id="piste" class="piste">
+            <article class="epoque">
+              <div>
+                <p class="tech tabular accent">1950, 1957</p>
+                <h2 class="display">Les pionniers</h2>
+                <dl>
+                  <div>
+                    <dt class="tech discret">Rupture</dt>
+                    <dd>Moteur à l’avant, châssis tubulaire</dd>
+                  </div>
+                  <div>
+                    <dt class="tech discret">Duel</dt>
+                    <dd>Juan Manuel Fangio, Stirling Moss</dd>
+                  </div>
+                </dl>
+                <p class="epoque-texte">
+                  Le premier championnat s'ouvre à Silverstone le 13 mai 1950, remporté par Giuseppe
+                  Farina sur une Alfa Romeo conçue avant la guerre. Fangio devient vite la mesure de
+                  tous les autres. La discipline est somptueuse et meurtrière : après Le Mans 1955,
+                  Mercedes se retire pour trente ans.
+                </p>
+              </div>
+              <p class="epoque-chiffre">
+                <span class="display tabular accent">5</span>
+                <span class="tech discret">titres pour Fangio, avec 4 écuries</span>
+              </p>
+            </article>
+
+            <article class="epoque">
+              <div>
+                <p class="tech tabular accent">1958, 1967</p>
+                <h2 class="display">Le moteur passe derrière</h2>
+                <dl>
+                  <div>
+                    <dt class="tech discret">Rupture</dt>
+                    <dd>Moteur central arrière, châssis monocoque</dd>
+                  </div>
+                  <div>
+                    <dt class="tech discret">Duel</dt>
+                    <dd>Jim Clark, John Surtees</dd>
+                  </div>
+                </dl>
+                <p class="epoque-texte">
+                  Cooper place le moteur derrière le pilote ; l'establishment ricane. Jack Brabham
+                  gagne deux titres, et en trois saisons toute la grille a copié. Chez Lotus, Colin
+                  Chapman pousse la légèreté jusqu'à la monocoque. En 1966, Brabham devient le seul
+                  homme titré sur une voiture portant son nom.
+                </p>
+              </div>
+              <p class="epoque-chiffre">
+                <span class="display tabular accent">1</span>
+                <span class="tech discret">seul champion sur sa propre voiture</span>
+              </p>
+            </article>
+
+            <article class="epoque">
+              <div>
+                <p class="tech tabular accent">1968, 1976</p>
+                <h2 class="display">L’appui aérodynamique</h2>
+                <dl>
+                  <div>
+                    <dt class="tech discret">Rupture</dt>
+                    <dd>Ailerons, puis effet de sol</dd>
+                  </div>
+                  <div>
+                    <dt class="tech discret">Duel</dt>
+                    <dd>Niki Lauda, James Hunt</dd>
+                  </div>
+                </dl>
+                <p class="epoque-texte">
+                  En 1968, des ailerons apparaissent sur les Lotus : une F1 peut être plaquée au sol
+                  par l'air qu'elle traverse. La même année, les couleurs nationales cèdent aux
+                  livrées de sponsors. La vitesse grimpe plus vite que la sécurité, jusqu'à ce que
+                  Jackie Stewart impose le sujet au paddock.
+                </p>
+              </div>
+              <p class="epoque-chiffre">
+                <span class="display tabular accent">1</span>
+                <span class="tech discret">point d’écart entre Hunt et Lauda en 1976</span>
+              </p>
+            </article>
+
+            <article class="epoque">
+              <div>
+                <p class="tech tabular accent">1977, 1988</p>
+                <h2 class="display">L’ère turbo</h2>
+                <dl>
+                  <div>
+                    <dt class="tech discret">Rupture</dt>
+                    <dd>Suralimentation, jusqu’à 1 400 ch en qualification</dd>
+                  </div>
+                  <div>
+                    <dt class="tech discret">Duel</dt>
+                    <dd>Ayrton Senna, Alain Prost</dd>
+                  </div>
+                </dl>
+                <p class="epoque-texte">
+                  Renault engage un turbo de 1,5 litre en 1977. On l'appelle la théière jaune, tant il
+                  fume au bord de la piste. Cinq ans plus tard, personne ne gagne sans turbo. En
+                  qualification 1986, certains blocs dépassent 1 400 chevaux, sans la moindre
+                  assistance électronique.
+                </p>
+              </div>
+              <p class="epoque-chiffre">
+                <span class="display tabular accent">15/16</span>
+                <span class="tech discret">victoires McLaren en 1988</span>
+              </p>
+            </article>
+
+            <article class="epoque">
+              <div>
+                <p class="tech tabular accent">1989, 2005</p>
+                <h2 class="display">Atmosphériques et électronique</h2>
+                <dl>
+                  <div>
+                    <dt class="tech discret">Rupture</dt>
+                    <dd>Suspension active, antipatinage, V10 à 19 000 tr/min</dd>
+                  </div>
+                  <div>
+                    <dt class="tech discret">Duel</dt>
+                    <dd>Michael Schumacher, Mika Häkkinen</dd>
+                  </div>
+                </dl>
+                <p class="epoque-texte">
+                  Les turbos interdits, le V10 atmosphérique devient le son d'une génération. La
+                  Williams FW14B de 1992 embarque une suspension active qui la met hors de portée ;
+                  les assistances seront bannies dès 1994. Le 1er mai de cette année-là, Imola coûte
+                  la vie à Ratzenberger puis à Senna.
+                </p>
+              </div>
+              <p class="epoque-chiffre">
+                <span class="display tabular accent">19 000</span>
+                <span class="tech discret">tr/min des V10 de la période</span>
+              </p>
+            </article>
+
+            <article class="epoque">
+              <div>
+                <p class="tech tabular accent">2006, 2013</p>
+                <h2 class="display">V8 et aérodynamique extrême</h2>
+                <dl>
+                  <div>
+                    <dt class="tech discret">Rupture</dt>
+                    <dd>Double diffuseur, échappements soufflés, DRS</dd>
+                  </div>
+                  <div>
+                    <dt class="tech discret">Duel</dt>
+                    <dd>Sebastian Vettel, Fernando Alonso</dd>
+                  </div>
+                </dl>
+                <p class="epoque-texte">
+                  Le V8 remplace le V10, mais la bataille s'est déplacée sous la voiture. En 2009,
+                  Brawn exploite une faille du règlement et remporte le titre dès sa première saison.
+                  Red Bull souffle ensuite ses gaz d'échappement dans le diffuseur, et Adrian Newey
+                  signe quatre doublés consécutifs.
+                </p>
+              </div>
+              <p class="epoque-chiffre">
+                <span class="display tabular accent">4</span>
+                <span class="tech discret">titres consécutifs pour Vettel</span>
+              </p>
+            </article>
+
+            <article class="epoque">
+              <div>
+                <p class="tech tabular accent">2014, 2021</p>
+                <h2 class="display">L’ère hybride</h2>
+                <dl>
+                  <div>
+                    <dt class="tech discret">Rupture</dt>
+                    <dd>V6 turbo hybride, récupération thermique et cinétique</dd>
+                  </div>
+                  <div>
+                    <dt class="tech discret">Duel</dt>
+                    <dd>Lewis Hamilton, Max Verstappen</dd>
+                  </div>
+                </dl>
+                <p class="epoque-texte">
+                  Le règlement de 2014 impose un V6 turbo dont un moteur électrique récupère l'énergie
+                  des gaz d'échappement. C'est l'unité de puissance la plus efficiente jamais engagée
+                  en compétition, et Mercedes la comprend avant tout le monde : huit titres
+                  constructeurs d'affilée.
+                </p>
+              </div>
+              <p class="epoque-chiffre">
+                <span class="display tabular accent">8</span>
+                <span class="tech discret">titres constructeurs consécutifs</span>
+              </p>
+            </article>
+
+            <article class="epoque">
+              <div>
+                <p class="tech tabular accent">2022, 2025</p>
+                <h2 class="display">Le retour de l’effet de sol</h2>
+                <dl>
+                  <div>
+                    <dt class="tech discret">Rupture</dt>
+                    <dd>Fonds plats à tunnels Venturi</dd>
+                  </div>
+                  <div>
+                    <dt class="tech discret">Duel</dt>
+                    <dd>Max Verstappen, Lando Norris</dd>
+                  </div>
+                </dl>
+                <p class="epoque-texte">
+                  Pour permettre aux voitures de se suivre, la F1 rappelle l'effet de sol quarante ans
+                  après l'avoir interdit. Le premier hiver ramène le marsouinage, ces rebonds qui
+                  secouent les pilotes en ligne droite. Le problème réglé, Red Bull signe la saison la
+                  plus dominatrice de l'ère moderne.
+                </p>
+              </div>
+              <p class="epoque-chiffre">
+                <span class="display tabular accent">21/22</span>
+                <span class="tech discret">victoires Red Bull en 2023</span>
+              </p>
+            </article>
+
+            <article class="epoque">
+              <div>
+                <p class="tech tabular accent">2026,</p>
+                <h2 class="display">La nouvelle donne</h2>
+                <dl>
+                  <div>
+                    <dt class="tech discret">Rupture</dt>
+                    <dd>Puissance 50 % électrique, carburants durables, aéro active</dd>
+                  </div>
+                  <div>
+                    <dt class="tech discret">Duel</dt>
+                    <dd>Une grille rebattue</dd>
+                  </div>
+                </dl>
+                <p class="epoque-texte">
+                  Le règlement 2026 répartit la puissance à parts égales entre thermique et
+                  électrique, supprime le MGU-H et impose un carburant entièrement durable. Les
+                  voitures rétrécissent, l'aérodynamique devient active. Une rupture pareille rebat
+                  les cartes : Audi reprend Hinwil, Cadillac rejoint la grille.
+                </p>
+              </div>
+              <p class="epoque-chiffre">
+                <span class="display tabular accent">11</span>
+                <span class="tech discret">écuries au départ de 2026</span>
+              </p>
+            </article>
+          </div>
+
+          <div aria-hidden="true" class="progression"></div>
+        </div>
+      </section>
+
+      <section class="archives">
+        <p class="tech doux">Archives</p>
+        <ul>
+          <li>
+            <figure>
+              <img
+                src="/f1/img/pionniers.jpg"
+                alt="Juan Manuel Fangio en discussion avec Alfred Neubauer, directeur de l'équipe Mercedes, dans le paddock du Grand Prix des Pays-Bas 1955"
+                width="1280"
+                height="1000"
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>
+                <span>Fangio et Alfred Neubauer, Grand Prix des Pays-Bas, 1955</span>
+                <a class="tech discret" href="https://commons.wikimedia.org/wiki/File:Juan_Manuel_Fangio_and_Alfred_Neubauer_1955_Dutch_GP.jpg" target="_blank" rel="noreferrer noopener">Joop van Bilsen / Anefo, CC0</a>
+              </figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img
+                src="/f1/img/moteur-arriere.jpg"
+                alt="Jim Clark au volant de sa Lotus à moteur central arrière, en action sur le circuit de Zandvoort"
+                width="1280"
+                height="844"
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>
+                <span>Jim Clark en Lotus à Zandvoort, le moteur est passé derrière</span>
+                <a class="tech discret" href="https://commons.wikimedia.org/wiki/Category:Anefo" target="_blank" rel="noreferrer noopener">Eric Koch / Anefo, CC0</a>
+              </figcaption>
+            </figure>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <nav aria-label="Pages du site">
+        <ul class="pied-pages">
+          <li>
+            <a class="pressable" href="/f1/ecuries/"><span aria-hidden="true" class="zone zone-1">1</span>Écuries</a>
+          </li>
+          <li>
+            <a class="pressable" href="/f1/calendrier/"><span aria-hidden="true" class="zone zone-2">2</span>Calendrier</a>
+          </li>
+          <li>
+            <a class="pressable" href="/f1/histoire/"><span aria-hidden="true" class="zone zone-3">3</span>Histoire</a>
+          </li>
+        </ul>
+      </nav>
+
+      <p class="pied-titre tech discret">Sources</p>
+      <ul class="pied-sources">
+        <li>
+          <a class="pressable" href="https://jolpi.ca/" target="_blank" rel="noreferrer noopener">Jolpica-F1</a>
+          <span>Calendrier, classements pilotes et constructeurs</span>
+        </li>
+        <li>
+          <a class="pressable" href="https://openf1.org/" target="_blank" rel="noreferrer noopener">OpenF1</a>
+          <span>Grille, couleurs d’écurie et tracé de Madrid</span>
+        </li>
+        <li>
+          <a class="pressable" href="https://multiviewer.app/" target="_blank" rel="noreferrer noopener">MultiViewer</a>
+          <span>Géométrie des tracés, figée au build</span>
+        </li>
+        <li>
+          <a class="pressable" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">© contributeurs OpenStreetMap</a>
+          <span>Tracé de Sepang, licence ODbL</span>
+        </li>
+      </ul>
+
+      <p class="pied-note">
+        Site non officiel, sans lien avec la Formula One World Championship Limited. Les noms
+        d’écuries et de Grands Prix sont cités à titre informatif. Aucune image officielle n’est
+        reproduite : les tracés sont des rendus vectoriels, les identités visuelles des compositions
+        typographiques, et les deux photos d’archive proviennent du fonds Anefo, en CC0.
+      </p>
+
+      <p class="pied-liens">
+        <span class="aimant"><a class="pressable" href="https://dunandchatellet.fr/">← dunandchatellet.fr</a></span>
+        <span class="aimant"><a class="pressable" href="https://dunandchatellet.fr/mentions-legales.html">Mentions légales</a></span>
+      </p>
+    </footer>
   </body>
 </html>

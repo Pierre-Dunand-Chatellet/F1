@@ -17,9 +17,152 @@
     <meta property="og:site_name" content="Pierre Dunand-Chatellet" />
     <meta property="og:locale" content="fr_FR" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/f1/style.css?v=20261216-1" />
+    <script type="module" src="/f1/js/ecuries.js?v=20261216-1"></script>
+    <link rel="modulepreload" href="/f1/js/commun.js?v=20261216-1" />
+    <link rel="modulepreload" href="/f1/js/calculs.js?v=20261216-1" />
+    <link rel="modulepreload" href="/f1/js/libelles.js?v=20261216-1" />
+    <link rel="preload" href="/f1/data/saison.json?v=20261216-1" as="fetch" crossorigin />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/pages/ecuries.tsx"></script>
+    <a class="evitement tech" href="#contenu">Aller au contenu</a>
+
+    <nav class="barre" aria-label="Navigation principale">
+      <a class="tech pressable" href="/f1/" aria-label="Accueil">F1, saison 2026</a>
+      <ul>
+        <li><a class="tech pressable" href="/f1/ecuries/" aria-current="page">Écuries</a></li>
+        <li><a class="tech pressable" href="/f1/calendrier/">Calendrier</a></li>
+        <li><a class="tech pressable" href="/f1/histoire/">Histoire</a></li>
+      </ul>
+    </nav>
+
+    <p id="bandeau" role="status" class="bandeau tech" hidden>
+      Données temps réel indisponibles, affichage de la dernière sauvegarde
+    </p>
+
+    <main id="contenu" tabindex="-1">
+      <section id="ecuries" class="section">
+        <header class="entete">
+          <p class="tech repere"><span aria-hidden="true" class="zone zone-1">1</span>Grille</p>
+          <h1 class="display">Écuries</h1>
+          <p class="chapo">Onze constructeurs au championnat. Classement, palmarès et pilotes engagés, mis à jour à chaque Grand Prix.</p>
+        </header>
+
+        <ul id="grille" class="grille"></ul>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <nav aria-label="Pages du site">
+        <ul class="pied-pages">
+          <li>
+            <a class="pressable" href="/f1/ecuries/"><span aria-hidden="true" class="zone zone-1">1</span>Écuries</a>
+          </li>
+          <li>
+            <a class="pressable" href="/f1/calendrier/"><span aria-hidden="true" class="zone zone-2">2</span>Calendrier</a>
+          </li>
+          <li>
+            <a class="pressable" href="/f1/histoire/"><span aria-hidden="true" class="zone zone-3">3</span>Histoire</a>
+          </li>
+        </ul>
+      </nav>
+
+      <p class="pied-titre tech discret">Sources</p>
+      <ul class="pied-sources">
+        <li>
+          <a class="pressable" href="https://jolpi.ca/" target="_blank" rel="noreferrer noopener">Jolpica-F1</a>
+          <span>Calendrier, classements pilotes et constructeurs</span>
+        </li>
+        <li>
+          <a class="pressable" href="https://openf1.org/" target="_blank" rel="noreferrer noopener">OpenF1</a>
+          <span>Grille, couleurs d’écurie et tracé de Madrid</span>
+        </li>
+        <li>
+          <a class="pressable" href="https://multiviewer.app/" target="_blank" rel="noreferrer noopener">MultiViewer</a>
+          <span>Géométrie des tracés, figée au build</span>
+        </li>
+        <li>
+          <a class="pressable" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">© contributeurs OpenStreetMap</a>
+          <span>Tracé de Sepang, licence ODbL</span>
+        </li>
+      </ul>
+
+      <p class="pied-note">
+        Site non officiel, sans lien avec la Formula One World Championship Limited. Les noms
+        d’écuries et de Grands Prix sont cités à titre informatif. Aucune image officielle n’est
+        reproduite : les tracés sont des rendus vectoriels, les identités visuelles des compositions
+        typographiques, et les deux photos d’archive proviennent du fonds Anefo, en CC0.
+        <span id="note-sauvegarde" hidden>
+          Les données affichées proviennent actuellement d’une sauvegarde locale.
+        </span>
+      </p>
+
+      <p class="pied-liens">
+        <span class="aimant"><a class="pressable" href="https://dunandchatellet.fr/">← dunandchatellet.fr</a></span>
+        <span class="aimant"><a class="pressable" href="https://dunandchatellet.fr/mentions-legales.html">Mentions légales</a></span>
+      </p>
+    </footer>
+
+    <dialog id="fiche" class="fiche">
+      <div class="fiche-corps">
+        <span aria-hidden="true" class="livree"></span>
+        <button type="button" class="fermer pressable" aria-label="Fermer">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+        <p class="tech doux" data-champ="nationalite"></p>
+        <h2 class="fiche-nom display" data-champ="nom"></h2>
+        <div class="chiffres">
+          <div>
+            <p class="tech doux">Championnat</p>
+            <p class="display tabular accent" data-champ="position"></p>
+          </div>
+          <div>
+            <p class="tech doux">Points</p>
+            <p class="display tabular" data-champ="points"></p>
+          </div>
+          <div>
+            <p class="tech doux">Victoires</p>
+            <p class="display tabular" data-champ="victoires"></p>
+          </div>
+        </div>
+        <ul class="lignes"></ul>
+      </div>
+    </dialog>
+
+    <template id="gabarit-ecurie">
+      <li>
+        <button type="button" class="ecurie pressable">
+          <span class="ecurie-haut tech tabular doux">
+            <span class="ecurie-rang"><span class="livree"></span><span data-champ="position"></span></span>
+            <span data-champ="points"></span>
+          </span>
+          <span class="ecurie-nom display" data-champ="nom"></span>
+          <span class="carte-pilotes"></span>
+        </button>
+      </li>
+    </template>
+
+    <template id="gabarit-carte-pilote">
+      <span>
+        <span><span class="doux" data-champ="prenom"></span><span data-champ="nom"></span></span>
+        <span class="tech tabular discret" data-champ="numero"></span>
+      </span>
+    </template>
+
+    <template id="gabarit-fiche-pilote">
+      <li>
+        <span class="fiche-numero display tabular" data-champ="numero"></span>
+        <span class="fiche-pilote">
+          <span><span class="doux" data-champ="prenom"></span><span data-champ="nom"></span></span>
+          <span class="tech discret" data-champ="detail"></span>
+        </span>
+        <span class="fiche-total">
+          <span class="tabular" data-champ="position"></span>
+          <span class="tech discret" data-champ="points"></span>
+        </span>
+      </li>
+    </template>
   </body>
 </html>
